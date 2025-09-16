@@ -1,0 +1,115 @@
+<html lang='en'>
+
+<head>
+    <meta charset='utf-8' />
+    <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js'></script>
+    <script>
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var calendarEl = document.getElementById('calendar');
+            var calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth'
+            });
+            calendar.render();
+        });
+
+    </script>
+</head>
+
+<body>
+    <div id='calendar'></div>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+    
+
+    <form>
+        <div>
+          <label for="title">Title:</label>
+          <br />
+          <input type="text" value="Enter the title of your event" id="title" class="input">
+        </div>
+        <br />
+        <div>
+          <label for="date">Date:</label>
+          <br />
+          <input type="date" id="date" class="input">
+        </div>
+        <div>
+          <button type="button" onclick="addevent()" class="button okButton">Add</button>
+        </div>
+      </form>
+
+      <label for="idToDelete">Enter event's id to delete</label>
+        <br />
+        <input type="number" id="idToDelete" class="input">
+        <button type="button" onclick="deleteevent()" class="button okButton">Delete</button>
+
+
+        <div>
+            <label for="idToUpdate">Id:</label>
+            <br />
+            <input type="text" id="idToUpdate" class="input">
+          </div>
+          <div>
+            <label for="titleToUpdate">Title:</label>
+            <br />
+            <input type="text" value="Enter the title of your event" id="titleToUpdate" class="input">
+          </div>
+          <br />
+          <div>
+            <label for="dateToUpdate">Date:</label>
+            <br />
+            <input type="date" id="dateToUpdate" class="input">
+          </div>
+          <div>
+            <button type="button" onclick="updatedevent()" class="button okButton">UpDate</button>
+          </div>
+    <script>
+        function getallevent() {
+            document.addEventListener("DOMContentLoaded", function () {
+                axios.get("https://eventsapi.onrender.com/api/Events").then((res) => {
+                    var calendarEl = document.getElementById("calendar");
+                    var calendar = new FullCalendar.Calendar(calendarEl, {
+                        initialView: "dayGridMonth",
+                        events: res.data,
+                    });
+                    calendar.render();
+                });
+            });
+        }
+
+        function addevent() {
+            let id = document.getElementById("id").value;
+            let title = document.getElementById("title").value;
+            let date = document.getElementById("date").value;
+            axios.post('https://eventsapi.onrender.com/api/Events', { title, date }).then((res) => {
+                alert("Your event added successfully!" + JSON.stringify(res.data));
+                getallevent()
+            })
+            document.getElementById("addForm").style.visibility = 'hidden';
+        }
+        function updatedevent() {
+            let id = +document.getElementById("idToUpdate").value;
+            let title = document.getElementById("titleToUpdate").value;
+            let date = document.getElementById("dateToUpdate").value;
+            axios.put(`https://eventsapi.onrender.com/api/Events/${id}`, { id, title, date }).then((res) => {
+                alert("Your event updated successfully!     " + JSON.stringify(res.data));
+                getallevent()
+            })
+            document.getElementById("upDateForm").style.visibility = 'hidden';
+        }
+function deleteevent(){
+    let id = +document.getElementById("idToDelete").value;
+      axios.delete(`https://eventsapi.onrender.com/api/Events/${id}`).then((res) => {
+        alert("Your event delete successfully!");
+        getAllEvents()
+        document.getElementById("delete").style.visibility = 'hidden';
+      })
+}
+    </script>
+
+
+
+
+</body>
+
+</html>
